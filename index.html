@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Das Männliche Endokrine System: Eine Analyse</title>
+    <!-- Lade Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Spezifische Schriftarten und globale Stile */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Chetta+Visto&display=swap'); /* NEU: Chetta Visto Font geladen */
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000; /* Tiefschwarzer Hintergrund */
+            color: #E5E7EB; /* Heller Text */
+            overflow-x: hidden;
+            padding-bottom: 5rem;
+            font-size: 16px; 
+        }
+
+        /* Stil für die Hauptüberschrift (H1) */
+        h1 {
+            font-family: 'Chetta Visto', sans-serif;
+        }
+
+        /* Container für die DNA-Animation */
+        #dna-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -10;
+            /* Hohe Opazität für die komplexe Animation */
+            opacity: 0.15; 
+        }
+
+        /* Stil für die interaktiven Karten (SCHWARZ mit ROTEM Rand) */
+        .interactive-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid #EF4444; /* Rot (Red-500) Rand */
+            background-color: rgba(0, 0, 0, 0.9); /* Noch dunklerer Hintergrund */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            min-height: 5rem; /* Mindesthöhe für Layout */
+            /* Fügt eine definierte Höhe hinzu, um Grid-Probleme zu mindern */
+            height: fit-content; 
+        }
+
+        .interactive-card:hover {
+            border-color: #F87171; /* Helleres Rot Hover-Effekt */
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -5px rgba(239, 68, 68, 0.3), 0 8px 12px -4px rgba(239, 68, 68, 0.2);
+        }
+
+        .card-content {
+            /* Fix: Verwenden von 0px als Basis für die Animation */
+            max-height: 0px; 
+            overflow: hidden;
+            transition: max-height 1.0s ease-in-out;
+            padding: 0 2.5rem;
+        }
+
+        .card-content.open {
+            /* Sehr große Max-Höhe, um Platz für den Inhalt zu garantieren */
+            max-height: 4000px; 
+            padding: 2rem 2.5rem 2.5rem 2.5rem;
+        }
+
+        /* Fakten-Text (grün) */
+        .card-content p, .card-content li, .card-content th, .card-content td {
+            color: #4ADE80; /* Hellgrün für den Hauptinhalt */
+            font-size: 1rem;
+        }
+        
+        /* Nebenwirkungen und Warnungen (rot) */
+        .warning-text {
+            color: #F87171; /* Rot für spezielle Warnungen */
+            font-weight: bold;
+        }
+
+        /* Stil für Tabellen innerhalb des Textes */
+        .card-content table {
+            width: 100%;
+            border-collapse: separate; 
+            border-spacing: 5px; 
+            margin: 1.5rem 0;
+            font-size: 1rem;
+        }
+        .card-content th, .card-content td {
+            padding: 1rem;
+            text-align: left;
+            /* Gradient Border (Rot-Blau) */
+            border: 3px solid transparent; 
+            border-image: linear-gradient(to right, #EF4444, #3B82F6); 
+            border-image-slice: 1;
+            /* Hintergrund auf Schwarz setzen */
+            background-color: #000000; 
+        }
+        .card-content table {
+            font-size: 1.1rem; 
+        }
+        .card-content th {
+            background-color: #000000; 
+            color: white; 
+            font-weight: bold;
+        }
+
+        /* Stil für das Diagramm */
+        #diagram-section {
+            background-color: rgba(10, 10, 10, 0.9);
+            border: 2px solid #EF4444; /* Roter Rand */
+        }
+        #chart-canvas {
+            background-color: transparent;
+            width: 100%;
+            height: 400px;
+        }
+
+        /* Stil für den animierten Pfeil */
+        .down-arrow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 50px;
+            margin: 1rem 0;
+        }
+        .down-arrow svg {
+            width: 40px;
+            height: 40px;
+            fill: #EF4444; /* Rot */
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Grid-Klassen für 2er-Gruppen nebeneinander */
+        .two-column-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            /* Wichtig: Alle Items beginnen am Start der Zelle und beeinflussen die Höhe nicht gegenseitig */
+            align-items: start; 
+        }
+
+        @media (min-width: 768px) {
+            .two-column-group {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+    <!-- CANVAS FÜR DIE DNA-ANIMATION -->
+    <canvas id="dna-canvas"></canvas>
+
+    <!-- HAUPTINHALT -->
+    <div class="relative z-10 container mx-auto p-4 md:p-12 max-w-5xl">
+        <header class="text-center py-16 mb-12 rounded-3xl bg-gray-900/50 shadow-2xl">
+            <!-- ÜBERSCHRIFT ROT ZU BLAU GRADIENT -->
+            <h1 class="text-5xl md:text-7xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-red-500 via-pink-500 to-blue-500">
+                DAS MÄNNLICHE ENDOKRINE SYSTEM
+            </h1>
+            <p class="text-xl md:text-2xl mt-4 text-gray-400">Eine Evidenzbasierte Analyse von Physiologie, Pathophysiologie und Management</p>
+        </header>
+
+        <!-- INTERAKTIVES GRID FÜR KAPITEL -->
+        <main class="grid grid-cols-1 gap-4">
+
+            <!-- ---------------------------------------------------- -->
+            <!-- GRUPPE 1: FUNDAMENT -->
+            <!-- ---------------------------------------------------- -->
+
+            <!-- KÄSTCHEN 1 (Kapitel I: Anatomie & Physiologie) -->
+            <div id="card-1" class="interactive-card rounded-3xl shadow-xl">
+                <button onclick="toggleContent('content-1')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                    <h2 class="text-xl md:text-2xl font-bold text-white">I. Anatomie & Physiologie (Das Fundament)</h2>
+                    <span id="icon-1" class="text-4xl transform transition-transform duration-300">+</span>
+                </button>
+                <div id="content-1" class="card-content">
+                    <div class="space-y-4">
+                        <p class="font-semibold text-xl text-green-300">1.1 HPTA: Zentrale Steuerung und Hormonquellen</p>
+                        <p>Die HPTA steuert T-Produktion und Spermatogenese. **LH** stimuliert **Leydig-Zellen** (T-Synthese); **FSH** steuert **Sertoli-Zellen** (Spermatogenese). Die Hauptquelle für Testosteron sind die **Hoden**, sekundär auch die **Nebennieren**. Östrogen wird primär in den Eierstöcken produziert, beim Mann jedoch hauptsächlich durch die Umwandlung von Testosteron mittels des Enzyms **Aromatase** in Fett- und Muskelgewebe.</p>
+                        
+                        <!-- NEUE HORMON-ÜBERSICHT TABELLE -->
+                        <div class="mt-8">
+                            <h4 class="text-xl font-medium mb-4 text-emerald-400">Übersicht: Zentrale Endokrine Hormone und Funktionen</h4>
+                            <table>
+                                <thead>
+                                    <tr><th>Hormon</th><th>Herkunft</th><th>Hauptfunktion beim Mann</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>**Testosteron (T)**</td><td>Leydig-Zellen (Hoden), Nebennieren</td><td>Anabolismus (Muskel, Knochen), Libido, Spermatogenese, **Senkung von Stress/Angst** (Bindung an Amygdala).</td></tr>
+                                    <tr><td>**Luteinisierendes Hormon (LH)**</td><td>Hypophyse</td><td>Stimuliert die Testosteronproduktion in den Leydig-Zellen.</td></tr>
+                                    <tr><td>**Follikelstimulierendes Hormon (FSH)**</td><td>Hypophyse</td><td>Steuert die Sertoli-Zellen für die Spermatogenese (Samenproduktion).</td></tr>
+                                    <tr><td>**GnRH**</td><td>Hypothalamus</td><td>Pulsierende Freisetzung stimuliert LH und FSH in der Hypophyse (zentraler Startpunkt).</td></tr>
+                                    <tr><td>**Dihydrotestosteron (DHT)**</td><td>Periphere Gewebe (aus T)</td><td>Sehr potentes Androgen, wichtig für Prostata- und Haarwachstum.</td></tr>
+                                    <tr><td>**Östradiol (E2)**</td><td>Fett-/andere Gewebe (aus T)</td><td>Zentral für Knochendichte, Libido-Modulation, Spermienreifung.</td></tr>
+                                    <tr><td>**Cortisol**</td><td>Nebennierenrinde</td><td>Stressantwort, Katabolismus (Abbau von Glukose, Muskelprotein).</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <p class="font-semibold text-xl text-green-300">1.2 T: Transport & Metabolismus</p>
+                        <p>T zirkuliert: **SHBG-gebunden** (<span class="warning-text">inaktiv</span>), Albumin-gebunden (bioverfügbar) und **Freies T** (aktiv, 2-3%). SHBG-Messung ist klinisch notwendig.</p>
+                        <p class="font-semibold text-xl text-green-300">1.3 DHT & E2: Konversion und Lebensverlauf</p>
+                        <p>**DHT** (wesentlich stärker) entsteht durch **5α-Reduktase**. **E2** (wichtig für Knochen/Libido) entsteht durch **Aromatase**. <span class="warning-text">Adipositas verstärkt Aromataseaktivität</span>.</p>
+                        <p>Im Lebensverlauf steigt Testosteron in der Pubertät stark an und fällt danach um ca. **1% pro Jahr** ab.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANIMIERTER PFEIL -->
+            <div class="down-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18.293l-5.146-5.147a.999.999 0 1 0-1.414 1.414l6.212 6.212c.003.003.007.005.01.008.384.384.887.576 1.389.576.502 0 1.005-.192 1.389-.576l6.212-6.212a.999.999 0 1 0-1.414-1.414L12 18.293zM12 4.293l-5.146 5.147a.999.999 0 1 0-1.414-1.414l6.212-6.212c.384-.384.887-.576 1.389-.576.502 0 1.005.192 1.389.576l6.212 6.212a.999.999 0 1 0-1.414 1.414L12 4.293z"/></svg></div>
+            
+            <!-- ---------------------------------------------------- -->
+            <!-- GRUPPE 2: PATHOLOGIE & DIAGNOSE -->
+            <!-- ---------------------------------------------------- -->
+
+            <!-- KÄSTCHEN 2 (Kapitel II: Systemische Relevanz) -->
+            <div id="card-2" class="interactive-card rounded-3xl shadow-xl">
+                <button onclick="toggleContent('content-2')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                    <h2 class="text-xl md:text-2xl font-bold text-white">II. Systemische Relevanz (Metabolismus & Stress)</h2>
+                    <span id="icon-2" class="text-4xl transform transition-transform duration-300">+</span>
+                </button>
+                <div id="content-2" class="card-content">
+                    <div class="space-y-4">
+                        <p class="font-semibold text-xl text-green-300">2.1 Cortisol & HPTA-Hemmung</p>
+                        <p>Cortisol ist katabol (Muskel-/Knochenabbau). GnRH-Hemmung erfolgt erst bei <span class="warning-text">chronischer Exposition über mehrere Wochen</span> (z.B. durch Schlafdefizite), nicht durch akuten Stress.</p>
+                        <p class="font-semibold text-xl text-green-300">2.2 T & Kardiovaskuläre Gesundheit</p>
+                        <p>Niedriges T erhöht das Risiko für **MetS, T2D, KHK**. T-Mangel ist Symptom und Verstärker der "MAD-Triade". **TRT** verbessert signifikant **Insulinresistenz** und glykämische Kontrolle.</p>
+                        <p class="font-semibold text-xl text-green-300">2.3 Weitere Effekte</p>
+                        <p>Zentral für **Muskelproteinsynthese** und Kraft. Hypogonadismus ist assoziiert mit Müdigkeit und gedrückter Stimmung.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANIMIERTER PFEIL -->
+            <div class="down-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18.293l-5.146-5.147a.999.999 0 1 0-1.414 1.414l6.212 6.212c.003.003.007.005.01.008.384.384.887.576 1.389.576.502 0 1.005-.192 1.389-.576l6.212-6.212a.999.999 0 1 0-1.414-1.414L12 18.293zM12 4.293l-5.146 5.147a.999.999 0 1 0-1.414-1.414l6.212-6.212c.384-.384.887-.576 1.389-.576.502 0 1.005.192 1.389.576l6.212 6.212a.999.999 0 1 0-1.414 1.414L12 4.293z"/></svg></div>
+
+            <!-- KÄSTCHEN 3 (Kapitel IV: Klinische Diagnose) -->
+            <div id="card-3" class="interactive-card rounded-3xl shadow-xl">
+                <button onclick="toggleContent('content-3')" class="w-full text-left p-10 flex justify-between items-center focus:outline-none">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white">III. Klinische Diagnose des männlichen Hypogonadismus</h2>
+                    <span id="icon-3" class="text-4xl transform transition-transform duration-300">+</span>
+                </button>
+                <div id="content-3" class="card-content">
+                    <div class="space-y-6">
+                        <p class="font-semibold text-xl text-green-300">3.1 Definition und Symptomanalyse</p>
+                        <p>Hypogonadismus liegt vor bei Androgenmangel-Symptomen (Libidoverlust, Müdigkeit, Muskel-/Knochenabbau) plus **konsistent niedrigen T-Spiegeln**.</p>
+
+                        <p class="font-semibold text-xl text-green-300">3.2 Umfassende Labordiagnostik</p>
+                        <p>Messung von TT, SHBG, LH, FSH, Prolaktin. LH/FSH sind zwingend für die <span class="warning-text">ätiologische Differenzierung</span> (primär vs. sekundär) erforderlich.</p>
+
+                        <p class="font-semibold text-xl text-green-300">3.3 Die Relevanz des biologisch aktiven Testosterons</p>
+                        <p>Wegen der SHBG-Variabilität ist das Gesamt-T oft irreführend. **Bioverfügbares Testosteron** (Freies + Albumin-gebundenes T) liefert die genaueste Information über die tatsächlich gewebewirksame Konzentration.</p>
+
+                        <div class="mt-8">
+                            <h4 class="text-xl font-medium mb-4 text-emerald-400">Tabelle II: Differenzialdiagnostik des männlichen Hypogonadismus</h4>
+                            <table>
+                                <thead>
+                                    <tr><th>Form des Hypogonadismus</th><th>Total Testosteron (TT)</th><th>LH/FSH</th><th>Primäre Ätiologie/Beispiele</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Primär (Hypergonadotrop)</td><td>Niedrig</td><td>Hoch</td><td>Hodenversagen (z.B. Klinefelter) <span class="warning-text">(Gefahr)</span></td></tr>
+                                    <tr><td>Sekundär (Hypogonadotrop)</td><td>Niedrig</td><td>Niedrig/Normal</td><td>Hypophysen-/Hypothalamus-Defekte (z.B. Tumore)</td></tr>
+                                    <tr><td>Funktionell/Spät (LOH)</td><td>Niedrig</td><td>Normal/Niedrig</td><td>Alter, Adipositas, Chronische Krankheiten (MetS), Stress</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANIMIERTER PFEIL -->
+            <div class="down-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18.293l-5.146-5.147a.999.999 0 1 0-1.414 1.414l6.212 6.212c.003.003.007.005.01.008.384.384.887.576 1.389.576.502 0 1.005-.192 1.389-.576l6.212-6.212a.999.999 0 1 0-1.414-1.414L12 18.293zM12 4.293l-5.146 5.147a.999.999 0 1 0-1.414-1.414l6.212-6.212c.384-.384.887-.576 1.389-.576.502 0 1.005.192 1.389.576l6.212 6.212a.999.999 0 1 0-1.414 1.414L12 4.293z"/></svg></div>
+            
+            <!-- DIAGRAMM ABSCHNITT -->
+            <div id="diagram-section" class="rounded-3xl shadow-2xl p-8 mb-4">
+                <h3 class="text-2xl md:text-3xl font-bold text-white mb-6 text-center">Statistik: Simulierter Rückgang des durchschnittlichen Testosteronspiegels (1950–2025)</h3>
+                <canvas id="chart-canvas" width="600" height="400"></canvas>
+                <p class="text-sm text-center text-gray-400 mt-4">Quelle: Simulation basierend auf wissenschaftlichen Beobachtungen des säkularen Rückgangs von T-Spiegeln, unabhängig vom Alter.</p>
+            </div>
+
+            <!-- ANIMIERTER PFEIL -->
+            <div class="down-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18.293l-5.146-5.147a.999.999 0 1 0-1.414 1.414l6.212 6.212c.003.003.007.005.01.008.384.384.887.576 1.389.576.502 0 1.005-.192 1.389-.576l6.212-6.212a.999.999 0 1 0-1.414-1.414L12 18.293zM12 4.293l-5.146 5.147a.999.999 0 1 0-1.414-1.414l6.212-6.212c.384-.384.887-.576 1.389-.576.502 0 1.005.192 1.389.576l6.212 6.212a.999.999 0 1 0-1.414 1.414L12 4.293z"/></svg></div>
+
+            <!-- ---------------------------------------------------- -->
+            <!-- GRUPPE 3: LIFESTYLE-MODULATOREN (4 & 5 NEBENEINANDER) -->
+            <!-- ---------------------------------------------------- -->
+            <div class="two-column-group">
+                <!-- KÄSTCHEN 4 (Kapitel IV: Sport) -->
+                <div id="card-4" class="interactive-card rounded-3xl shadow-xl">
+                    <button onclick="toggleContent('content-4')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                        <h2 class="text-xl md:text-2xl font-bold text-white">IV. Sportliche Aktivität & Hormonbalance</h2>
+                        <span id="icon-4" class="text-4xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div id="content-4" class="card-content">
+                        <div class="space-y-4">
+                            <p class="font-semibold text-xl text-green-300">4.1 Optimale Trainingsformen</p>
+                            <ul class="list-disc list-outside ml-4 space-y-2">
+                                <li>**Krafttraining:** Schweres Krafttraining, bei dem man **nicht bis zum Versagen** trainiert, führt zu den größten **Testosteronanstiegen**.</li>
+                                <li>**Intervalltraining (Sprints):** Kann Testosteron erhöhen.</li>
+                                <li>**Ausdauertraining:** Ausdauertraining von **mehr als 75 Minuten** kann den Testosteronspiegel reduzieren.</li>
+                                <li>**Kombination:** Werden Ausdauer- und Krafttraining in einer Sitzung kombiniert, sollte **zuerst das Krafttraining** durchgeführt werden.</li>
+                            </ul>
+                            
+                            <p class="font-semibold text-xl text-green-300">4.2 Overtraining: Das Kontraproduktive Extrem</p>
+                            <p>Übermäßiges, hochvolumiges Training kann schnell kontraproduktiv werden (OTS). Chronische Cortisol-Erhöhung hemmt die HPTA, was zu einem **sekundären (zentralen) Hypogonadismus** führt: <span class="warning-text">niedriges Testosteron trotz körperlicher Fitness</span>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KÄSTCHEN 5 (Kapitel V: Ernährung) -->
+                <div id="card-5" class="interactive-card rounded-3xl shadow-xl">
+                    <button onclick="toggleContent('content-5')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                        <h2 class="text-xl md:text-2xl font-bold text-white">V. Ernährung und endokrine Modulation</h2>
+                        <span id="icon-5" class="text-4xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div id="content-5" class="card-content">
+                        <div class="space-y-4">
+                            <p class="font-semibold text-xl text-green-300">5.1 Makronährstoffe: Die Bausteine</p>
+                            <ul class="list-disc list-outside ml-4 space-y-2">
+                                <li>**Fette:** Cholesterin ist der Ausgangsstoff für Testosteron. <span class="warning-text">Extrem fettarme Diäten</span> können die T-Produktion drastisch senken.</li>
+                                <li>**Kohlenhydrate:** Kritisch für die Senkung des **Cortisolspiegels** nach intensivem Training. <span class="warning-text">Chronische Low-Carb-Diäten</span> bei hohem Trainingsvolumen hemmen die HPTA.</li>
+                            </ul>
+                            
+                            <p class="font-semibold text-xl text-green-300">5.2 Mikronährstoffe (Kofaktoren)</p>
+                            <ul class="list-disc list-outside ml-4 space-y-2">
+                                <li>**Zink:** Essentiell für T-Synthese. Quellen: **Austern, Rindfleisch.**</li>
+                                <li>**Vitamin D:** Agiert als Steroidhormon-Vorstufe. Niedrige Spiegel korrelieren stark mit niedrigem T.</li>
+                                <li>**Magnesium:** Reduziert T-Bindung an SHBG (erhöht freies T).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- Ende two-column-group 4 & 5 -->
+
+            <!-- ANIMIERTER PFEIL -->
+            <div class="down-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18.293l-5.146-5.147a.999.999 0 1 0-1.414 1.414l6.212 6.212c.003.003.007.005.01.008.384.384.887.576 1.389.576.502 0 1.005-.192 1.389-.576l6.212-6.212a.999.999 0 1 0-1.414-1.414L12 18.293zM12 4.293l-5.146 5.147a.999.999 0 1 0-1.414-1.414l6.212-6.212c.384-.384.887-.576 1.389-.576.502 0 1.005.192 1.389.576l6.212 6.212a.999.999 0 1 0-1.414 1.414L12 4.293z"/></svg></div>
+            
+            <!-- ---------------------------------------------------- -->
+            <!-- GRUPPE 4: LIFESTYLE-MODULATOREN (6 & 7 NEBENEINANDER) -->
+            <!-- ---------------------------------------------------- -->
+            <div class="two-column-group">
+                 <!-- KÄSTCHEN 6 (Kapitel VI: Chronobiologie & Verhalten) -->
+                <div id="card-6" class="interactive-card rounded-3xl shadow-xl">
+                    <button onclick="toggleContent('content-6')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                        <h2 class="text-xl md:text-2xl font-bold text-white">VI. Chronobiologie & Verhalten</h2>
+                        <span id="icon-6" class="text-4xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div id="content-6" class="card-content">
+                        <div class="space-y-4">
+                            <p class="font-semibold text-xl text-green-300">6.1 Psychische/Soziale Einflüsse</p>
+                            <ul class="list-disc list-outside ml-4 space-y-2">
+                                <li>**Wettbewerb:** Kann T-Produktion in den **Nebennieren** kurzfristig erhöhen.</li>
+                                <li>**Vaterschaft:** Kann den T-Spiegel um bis zu **50 Prozent** senken (Anpassung an Fürsorge).</li>
+                                <li>**Gehirnfunktion:** T wirkt angstlösend und stresssenkend (Bindung an Amygdala).</li>
+                            </ul>
+                            
+                            <p class="font-semibold text-xl text-green-300">6.2 Schlaf, Atmung und Licht</p>
+                            <ul class="list-disc list-outside ml-4 space-y-2">
+                                <li>**Schlafapnoe:** **Atemaussetzer** können T- und E2-Spiegel negativ beeinflussen.</li>
+                                <li>**Licht-Timing:** Helles Licht am **Morgen (2–10 Minuten)** fördert die Hormonproduktion; Licht in der Nacht unterdrückt sie.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- KÄSTCHEN 7 (Kapitel VII: EDCs, etc.) -->
+                <div id="card-7" class="interactive-card rounded-3xl shadow-xl">
+                    <button onclick="toggleContent('content-7')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                        <h2 class="text-xl md:text-2xl font-bold text-white">VII. Externe Einflussfaktoren (EDCs, etc.)</h2>
+                        <span id="icon-7" class="text-4xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div id="content-7" class="card-content">
+                         <div class="space-y-4">
+                            <p class="font-semibold text-xl text-green-300">7.1 Endokrine Disruptoren (EDCs)</p>
+                            <p>Endokrine Disruptoren (BPA, Phthalate) stören das Hormonsystem. Prävention: Reduzierung industriell verpackter Lebensmittel.</p>
+                            <p class="font-semibold text-xl text-green-300">7.2 Allgemeine Lifestyle-Faktoren</p>
+                            <p>Zink, Magnesium, Vitamin D sind nur bei **Mangel** wirksam. **Ashwagandha** zeigte in RCTs einen etwa 15% T-Anstieg, jedoch <span class="warning-text">keine signifikanten Unterschiede im Wohlbefinden</span>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- Ende two-column-group 6 & 7 -->
+
+            <!-- ANIMIERTER PFEIL -->
+            <div class="down-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18.293l-5.146-5.147a.999.999 0 1 0-1.414 1.414l6.212 6.212c.003.003.007.005.01.008.384.384.887.576 1.389.576.502 0 1.005-.192 1.389-.576l6.212-6.212a.999.999 0 1 0-1.414-1.414L12 18.293zM12 4.293l-5.146 5.147a.999.999 0 1 0-1.414-1.414l6.212-6.212c.384-.384.887-.576 1.389-.576.502 0 1.005.192 1.389.576l6.212 6.212a.999.999 0 1 0-1.414 1.414L12 4.293z"/></svg></div>
+            
+            <!-- ---------------------------------------------------- -->
+            <!-- GRUPPE 5: MANAGEMENT (8 & 9 NEBENEINANDER) -->
+            <!-- ---------------------------------------------------- -->
+            <div class="two-column-group">
+                <!-- KÄSTCHEN 8 (Kapitel VIII: Strategien) -->
+                <div id="card-8" class="interactive-card rounded-3xl shadow-xl">
+                    <button onclick="toggleContent('content-8')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                        <h2 class="text-xl md:text-2xl font-bold text-white">VIII. Basisstrategien zur Hormonbalance</h2>
+                        <span id="icon-8" class="text-4xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div id="content-8" class="card-content">
+                        <div class="space-y-4">
+                            <p class="font-semibold text-xl text-green-300">8.1 Lebensstiloptimierung</p>
+                            <p>Behandlung des **MetS** primär durch **Gewichtsverlust** und Aktivität, um Insulinresistenz und Aromatase zu reduzieren. **Psychologische Unterstützung** ist bei Stimmungssymptomen wichtig.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- KÄSTCHEN 9 (Kapitel IX: Peak Performance) -->
+                <div id="card-9" class="interactive-card rounded-3xl shadow-xl">
+                    <button onclick="toggleContent('content-9')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                        <h2 class="text-xl md:text-2xl font-bold text-white">IX. Peak Performance: Maximierung</h2>
+                        <span id="icon-9" class="text-4xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div id="content-9" class="card-content">
+                        <div class="space-y-4">
+                            <p class="font-semibold text-xl text-green-300">9.1 Die 5 Säulen der Optimierung</p>
+                            <ul class="list-decimal list-outside ml-4 space-y-3">
+                                <li>**Körperfettanteil managen:** Reduziert **Aromatase**.</li>
+                                <li>**Schlaf-Priorität:** 7–9 Stunden sind kritisch für die T-Produktion.</li>
+                                <li>**Trainings-Dosis finden:** Kurz, intensiv, nicht bis zum Versagen.</li>
+                                <li>**Mikronährstoff-Korrektur:** Vitamin D und Zink testen.</li>
+                                <li>**Stress-Resilienz:** HPA-Achse beruhigen (Meditation, Atmung).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- Ende two-column-group 8 & 9 -->
+
+            <!-- ANIMIERTER PFEIL -->
+            <div class="down-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18.293l-5.146-5.147a.999.999 0 1 0-1.414 1.414l6.212 6.212c.003.003.007.005.01.008.384.384.887.576 1.389.576.502 0 1.005-.192 1.389-.576l6.212-6.212a.999.999 0 1 0-1.414-1.414L12 18.293zM12 4.293l-5.146 5.147a.999.999 0 1 0-1.414-1.414l6.212-6.212c.384-.384.887-.576 1.389-.576.502 0 1.005.192 1.389.576l6.212 6.212a.999.999 0 1 0-1.414 1.414L12 4.293z"/></svg></div>
+            
+            <!-- ---------------------------------------------------- -->
+            <!-- GRUPPE 6: ERGÄNZUNGEN & TRT (10 & 11 NEBENEINANDER) -->
+            <!-- ---------------------------------------------------- -->
+            <div class="two-column-group">
+                <!-- KÄSTCHEN 10 (Kapitel X: Ergänzungen) -->
+                <div id="card-10" class="interactive-card rounded-3xl shadow-xl">
+                    <button onclick="toggleContent('content-10')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                        <h2 class="text-xl md:text-2xl font-bold text-white">X. Ergänzungen & Pharmazeutika</h2>
+                        <span id="icon-10" class="text-4xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div id="content-10" class="card-content">
+                        <div class="space-y-4">
+                            <p class="font-semibold text-xl text-green-300">10.1 Negative pharmakologische Einflüsse</p>
+                            <p>Die Einnahme von **Opioiden** (Schmerzmittel) reduziert Testosteron und Östrogen erheblich. <span class="warning-text">Hormone und Nahrungsergänzungsmittel sollten nur nach Rücksprache mit einem Arzt und nach Blutuntersuchungen eingenommen werden.</span></p>
+                            
+                            <p class="font-semibold text-xl text-green-300">10.2 Evidenzbasierte Ergänzungen (Auszug)</p>
+                            <ul class="list-disc list-outside ml-4 space-y-2">
+                                <li>**Tongkat Ali:** Setzt **gebundenes Testosteron** von SHBG **frei**.</li>
+                                <li>**Fenegreek (Bockshornklee):** Kann das **luteinisierende Hormon (LH)** erhöhen.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KÄSTCHEN 11 (Kapitel XI: TRT) -->
+                <div id="card-11" class="interactive-card rounded-3xl shadow-xl">
+                    <button onclick="toggleContent('content-11')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                        <h2 class="text-xl md:text-2xl font-bold text-white">XI. Hormonersatztherapie (TRT)</h2>
+                        <span id="icon-11" class="text-4xl transform transition-transform duration-300">+</span>
+                    </button>
+                    <div id="content-11" class="card-content">
+                        <div class="space-y-4">
+                            <p class="font-semibold text-xl text-green-300">11.1 Nutzen</p>
+                            <p>TRT ist indiziert bei Symptomen und niedrigen T-Werten. Verbessert **Insulinresistenz** und glykämische Kontrolle.</p>
+                            <p class="font-semibold text-xl text-green-300">11.2 Kardiovaskuläre Sicherheit</p>
+                            <p>Neueste RCTs: TRT ist <span class="warning-text">nicht unterlegen</span> gegenüber Placebo bei kardialem Risiko.</p>
+                            <p class="font-semibold text-xl text-green-300">11.3 Prostatasicherheit</p>
+                            <p>Gefahr der <span class="warning-text">Beschleunigung eines bestehenden Karzinoms</span>. Regelmäßige **PSA**-Überwachung notwendig.</p>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- Ende two-column-group 10 & 11 -->
+
+            <!-- ANIMIERTER PFEIL -->
+            <div class="down-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18.293l-5.146-5.147a.999.999 0 1 0-1.414 1.414l6.212 6.212c.003.003.007.005.01.008.384.384.887.576 1.389.576.502 0 1.005-.192 1.389-.576l6.212-6.212a.999.999 0 1 0-1.414-1.414L12 18.293zM12 4.293l-5.146 5.147a.999.999 0 1 0-1.414-1.414l6.212-6.212c.384-.384.887-.576 1.389-.576.502 0 1.005.192 1.389.576l6.212 6.212a.999.999 0 1 0-1.414 1.414L12 4.293z"/></svg></div>
+            
+            <!-- ---------------------------------------------------- -->
+            <!-- GRUPPE 7: FAZIT (MUSS ZULETZT KOMMEN) -->
+            <!-- ---------------------------------------------------- -->
+
+            <!-- KÄSTCHEN 12 (Kapitel XII: Schlussfolgerungen) -->
+            <div id="card-12" class="interactive-card rounded-3xl shadow-xl">
+                <button onclick="toggleContent('content-12')" class="w-full text-left p-6 flex justify-between items-center focus:outline-none">
+                    <h2 class="text-xl md:text-2xl font-bold text-white">XII. Schlussfolgerungen (Fazit)</h2>
+                    <span id="icon-12" class="text-4xl transform transition-transform duration-300">+</span>
+                </button>
+                <div id="content-12" class="card-content">
+                    <div class="space-y-4">
+                        <ul class="list-decimal list-outside ml-4 space-y-2">
+                            <li>Kausalität: <span class="warning-text">Chronischer Stress</span> (nicht akut) ist der Treiber.</li>
+                            <li>Metabolismus: **MetS** ist Haupttreiber (MAD-Triade).</li>
+                            <li>Sicherheit: TRT ist bei sorgfältiger Auswahl eine valide Strategie, da <span class="warning-text">Unterlassung ein Risiko darstellt</span>.</li>
+                            <li>Prävention: Schlaf, Bewegung und EDCs-Reduktion sind primär.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // JavaScript für die Interaktivität (Karten aufklappen/zuklappen)
+        function toggleContent(contentId) {
+            const content = document.getElementById(contentId);
+            const iconId = contentId.replace('content', 'icon');
+            const icon = document.getElementById(iconId);
+
+            // Toggle den aktuellen Inhalt
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.textContent = '+';
+            } else {
+                content.classList.add('open');
+                icon.textContent = '–';
+            }
+        }
+
+        // ==========================================================
+        // JavaScript für das Diagramm (Testosteron-Rückgang - ANIMIERT)
+        // ==========================================================
+        let chartAnimationId;
+        let chartProgress = 0; 
+        const CHART_ANIMATION_STEPS = 150; 
+
+        function drawTestosteroneChart() {
+            const canvas = document.getElementById('chart-canvas');
+            if (!canvas || !canvas.getContext) return;
+
+            const ctx = canvas.getContext('2d');
+            
+            const diagramSection = document.getElementById('diagram-section');
+            const width = diagramSection.clientWidth - 50; 
+            const height = 400;
+            canvas.width = width;
+            canvas.height = height;
+
+            // Simulierte Daten
+            const data = [
+                { year: 1950, level: 800 },
+                { year: 1960, level: 780 },
+                { year: 1970, level: 750 },
+                { year: 1980, level: 680 },
+                { year: 1990, level: 610 },
+                { year: 2000, level: 550 },
+                { year: 2010, level: 500 },
+                { year: 2020, level: 450 },
+                { year: 2025, level: 430 }
+            ];
+
+            const padding = 50;
+            const chartWidth = width - 2 * padding;
+            const chartHeight = height - 2 * padding;
+            const minLevel = 400;
+            const maxLevel = 850; 
+            const range = maxLevel - minLevel;
+
+            // Achsen-Einstellungen
+            const xLabels = data.map(d => d.year);
+            const xStep = chartWidth / (data.length - 1);
+            const yLabels = [800, 700, 600, 500, 400];
+
+            ctx.clearRect(0, 0, width, height); 
+
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#4ADE80'; 
+
+            // Achsen zeichnen
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding);
+            ctx.stroke();
+
+            ctx.fillStyle = '#E5E7EB';
+            ctx.font = '16px Inter';
+            
+            // Y-Achsen-Labels
+            yLabels.forEach((label) => {
+                const normalizedLabel = (label - minLevel) / range;
+                const y = height - padding - normalizedLabel * chartHeight;
+                ctx.fillText(label + ' ng/dL', 0, y + 5);
+                ctx.beginPath();
+                ctx.moveTo(padding - 5, y);
+                ctx.lineTo(padding + 5, y);
+                ctx.stroke();
+            });
+
+            // X-Achsen-Labels
+            xLabels.forEach((label, i) => {
+                const x = padding + i * xStep;
+                ctx.fillText(label, x - 15, height - padding + 20);
+                ctx.beginPath();
+                ctx.moveTo(x, height - padding - 5);
+                ctx.lineTo(x, height - padding + 5);
+                ctx.stroke();
+            });
+
+            // Datenlinie zeichnen (Animiert)
+            ctx.beginPath();
+            ctx.strokeStyle = '#F87171'; // Rot für die Datenlinie (Rückgang)
+            ctx.lineWidth = 3;
+
+            const calculateY = (level) => height - padding - (level - minLevel) / range * chartHeight;
+            
+            const chartProgressX = chartProgress * chartWidth; 
+            
+            const d0 = data[0];
+            ctx.moveTo(padding, calculateY(d0.level));
+            
+            for (let i = 0; i < data.length - 1; i++) {
+                const d_start = data[i];
+                const d_end = data[i + 1];
+
+                const x_start = i * xStep;
+                const segmentLengthX = xStep;
+
+                // Prüfen, ob der Fortschritt in dieses Segment fällt
+                if (chartProgressX > x_start) {
+                    let progressInSegment = (chartProgressX - x_start) / segmentLengthX;
+                    if (progressInSegment > 1) progressInSegment = 1;
+
+                    const x_current = padding + x_start + progressInSegment * segmentLengthX;
+                    
+                    const y_start = calculateY(d_start.level);
+                    const y_end_full = calculateY(d_end.level);
+                    const y_current = y_start + progressInSegment * (y_end_full - y_start);
+
+                    ctx.lineTo(x_current, y_current);
+
+                    if (progressInSegment < 1) break; // Animation an dieser Stelle stoppen
+                } else if (i === 0) {
+                    // Startpunkt halten, wenn Animation noch nicht begonnen hat
+                    ctx.lineTo(padding, calculateY(d0.level)); 
+                    break;
+                }
+            }
+            ctx.stroke();
+
+            // Datenpunkte zeichnen
+            data.forEach((d, i) => {
+                const x = padding + i * xStep;
+                const y = calculateY(d.level);
+
+                if (x <= padding + chartProgressX) {
+                    ctx.fillStyle = '#F87171';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        function chartAnimateLoop() {
+            if (chartProgress < 1) {
+                chartProgress += (1 / CHART_ANIMATION_STEPS);
+                drawTestosteroneChart();
+                chartAnimationId = requestAnimationFrame(chartAnimateLoop);
+            } else {
+                chartProgress = 1; 
+                drawTestosteroneChart();
+            }
+        }
+
+        // ==========================================================
+        // JavaScript für die DNA-Strang Animation (KOMPLEX & FARBIG)
+        // ==========================================================
+        const dnaCanvas = document.getElementById('dna-canvas');
+        const dnaCtx = dnaCanvas.getContext('2d');
+        let dnaAnimationFrameId;
+        let time = 0;
+
+        // Helix-Parameter
+        const wavelength = 50; // Weniger windungen
+        const amplitude = 0.4; // Breite
+        const helixRadius = 0.05; // Radien (im Verhältnis zur Canvas Breite)
+        const colors = ['#EF4444', '#3B82F6', '#10B981', '#F59E0B']; // Rot, Blau, Grün, Gelb
+
+        // Partikelstruktur vorbereiten
+        const numSegments = 100;
+        const segmentSpacingFactor = 0.98 / numSegments; // Abstand basierend auf Bildschirmhöhe
+
+        function drawDNA() {
+            time += 0.01; // Langsamere Rotation
+            dnaCtx.clearRect(0, 0, dnaCanvas.width, dnaCanvas.height);
+
+            const centerX = dnaCanvas.width / 2;
+            const scaleX = dnaCanvas.width * helixRadius;
+            
+            // Erstellt Segmente von unten nach oben, um die 3D-Illusion zu verbessern
+            for (let i = numSegments - 1; i >= 0; i--) {
+                const y = dnaCanvas.height * (0.02 + i * segmentSpacingFactor);
+                const phase = i / wavelength + time;
+                
+                const cosP = Math.cos(phase);
+                const sinP = Math.sin(phase);
+                
+                // Skalierung für die 3D-Illusion: Punkte, die näher am Betrachter sind (cosP > 0), sind größer
+                const perspectiveScale = 0.5 + 0.5 * cosP; 
+                const particleSize = 2 + 3 * perspectiveScale; // Partikelgröße 2 bis 5
+
+                // Farbe basierend auf der Segment-Index (simuliert verschiedene Basen)
+                const colorIndex = i % colors.length;
+                
+                // Linke Helix-Seite
+                const x1_offset = dnaCanvas.width * amplitude; 
+                const x1 = centerX - x1_offset * sinP; 
+                
+                // Rechte Helix-Seite
+                const x2_offset = dnaCanvas.width * amplitude;
+                const x2 = centerX + x2_offset * sinP;
+
+                // Zeichne die Partikel (Basen)
+                dnaCtx.fillStyle = colors[colorIndex];
+                dnaCtx.beginPath();
+                dnaCtx.arc(x1, y, particleSize, 0, Math.PI * 2);
+                dnaCtx.fill();
+
+                dnaCtx.beginPath();
+                dnaCtx.arc(x2, y, particleSize, 0, Math.PI * 2);
+                dnaCtx.fill();
+                
+                // Optional: Sprossen und Helix-Linien (für zusätzliche Struktur)
+                if (i > 0) {
+                    const prevY = dnaCanvas.height * (0.02 + (i - 1) * segmentSpacingFactor);
+                    const prevPhase = (i - 1) / wavelength + time;
+                    const prevSinP = Math.sin(prevPhase);
+
+                    const prevX1 = centerX - x1_offset * prevSinP;
+                    const prevX2 = centerX + x2_offset * prevSinP;
+                    
+                    // Sprosse (Querverbindung)
+                    dnaCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                    dnaCtx.lineWidth = 1;
+                    dnaCtx.beginPath();
+                    dnaCtx.moveTo(x1, y);
+                    dnaCtx.lineTo(x2, y);
+                    dnaCtx.stroke();
+                    
+                    // Helix-Strang-Linien (Hintere Linie wird transparenter gezeichnet, um 3D zu simulieren)
+                    dnaCtx.lineWidth = 1 + 1 * perspectiveScale; // Dickere Linien, wenn näher
+                    
+                    // Linie 1
+                    dnaCtx.strokeStyle = `rgba(255, 0, 0, ${0.1 + 0.3 * perspectiveScale})`;
+                    dnaCtx.beginPath();
+                    dnaCtx.moveTo(prevX1, prevY);
+                    dnaCtx.lineTo(x1, y); 
+                    dnaCtx.stroke();
+                    
+                    // Linie 2
+                    dnaCtx.strokeStyle = `rgba(0, 0, 255, ${0.1 + 0.3 * perspectiveScale})`;
+                    dnaCtx.beginPath();
+                    dnaCtx.moveTo(prevX2, prevY);
+                    dnaCtx.lineTo(x2, y); 
+                    dnaCtx.stroke();
+                }
+            }
+            dnaAnimationFrameId = requestAnimationFrame(drawDNA);
+        }
+
+        function resizeDNA() {
+            dnaCanvas.width = window.innerWidth;
+            dnaCanvas.height = window.innerHeight;
+            if (chartProgress <= 1) { 
+                 drawTestosteroneChart();
+            }
+        }
+        window.addEventListener('resize', resizeDNA);
+        resizeDNA();
+
+        // Start der Animationen, sobald das Fenster geladen ist
+        window.onload = function() {
+            drawDNA();
+            chartAnimateLoop(); 
+        };
+
+        window.onunload = function() {
+            cancelAnimationFrame(dnaAnimationFrameId);
+            cancelAnimationFrame(chartAnimationId);
+        };
+    </script>
+</body>
+</html>
